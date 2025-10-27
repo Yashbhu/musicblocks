@@ -319,28 +319,29 @@ const piemenuPitches = (
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    // Position wheelDiv using cached lookup and batched style writes
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 300,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 350,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 300,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 350,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // Navigate to a the current note value.
     let i = noteValues.indexOf(note);
@@ -989,28 +990,28 @@ const piemenuCustomNotes = (
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(400);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 400,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 450,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 400,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 450,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     if (hasOctaveWheel) {
         // Use the octave associated with block block, if available.
@@ -1237,7 +1238,7 @@ const piemenuNthModalPitch = (block, noteValues, note) => {
     block._octavesWheel.createWheel(octaveLabels);
 
     // enable changing values while pie-menu is open
-    const labelElem = docById("labelDiv");
+    const labelElem = getCached("labelDiv");
     labelElem.innerHTML =
         `<input id="numberLabel" style="position: absolute; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;" class="number" type="number" value="${note}" />`;
     labelElem.classList.add("hasKeyboard");
@@ -1252,7 +1253,8 @@ const piemenuNthModalPitch = (block, noteValues, note) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
 
     const selectorWidth = 150;
@@ -1265,17 +1267,12 @@ const piemenuNthModalPitch = (block, noteValues, note) => {
     block.label.style.left = left + "px";
     block.label.style.top = top + "px";
 
-    docById("wheelDiv").style.left =
-        Math.min(
-            Math.max(left - (300 - selectorWidth) / 2, 0),
-            block.blocks.turtles._canvas.width - 300
-        ) + "px";
-
-    if (top - 300 < 0) {
-        docById("wheelDiv").style.top = top + 40 + "px";
-    } else {
-        docById("wheelDiv").style.top = top - 300 + "px";
-    }
+    const computedLeft = Math.min(
+        Math.max(left - (300 - selectorWidth) / 2, 0),
+        block.blocks.turtles._canvas.width - 300
+    );
+    const computedTop = top - 300 < 0 ? top + 40 : top - 300;
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     block.label.style.width =
         (Math.round(selectorWidth * block.blocks.blockScale) * block.protoblock.scale) / 2 + "px";
@@ -1500,28 +1497,28 @@ const piemenuAccidentals = (block, accidentalLabels, accidentalValues, accidenta
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 300,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 350,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 300,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 350,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // Navigate to a the current accidental value.
     let i = accidentalValues.indexOf(accidental);
@@ -1675,7 +1672,7 @@ const piemenuNoteValue = (block, noteValue) => {
         }
     };
 
-    const labelElem = docById("labelDiv");
+    const labelElem = getCached("labelDiv");
     labelElem.innerHTML =
         `<input id="numberLabel" style="position: absolute; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;" class="number" type="number" value="${noteValue}" />`;
     labelElem.classList.add("hasKeyboard");
@@ -1694,7 +1691,8 @@ const piemenuNoteValue = (block, noteValue) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
 
     const selectorWidth = 150;
@@ -1707,16 +1705,12 @@ const piemenuNoteValue = (block, noteValue) => {
     block.label.style.left = left + "px";
     block.label.style.top = top + "px";
 
-    docById("wheelDiv").style.left =
-        Math.min(
-            Math.max(left - (300 - selectorWidth) / 2, 0),
-            block.blocks.turtles._canvas.width - 300
-        ) + "px";
-    if (top - 300 < 0) {
-        docById("wheelDiv").style.top = top + 40 + "px";
-    } else {
-        docById("wheelDiv").style.top = top - 300 + "px";
-    }
+    const computedLeft = Math.min(
+        Math.max(left - (300 - selectorWidth) / 2, 0),
+        block.blocks.turtles._canvas.width - 300
+    );
+    const computedTop = top - 300 < 0 ? top + 40 : top - 300;
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     block.label.style.width =
         (Math.round(selectorWidth * block.blocks.blockScale) * block.protoblock.scale) / 2 + "px";
@@ -1906,7 +1900,7 @@ const piemenuNumber = (block, wheelValues, selectedValue) => {
         }
     };
 
-    const labelElem = docById("labelDiv");
+    const labelElem = getCached("labelDiv");
     labelElem.innerHTML =
         `<input id="numberLabel" style="position: absolute; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;" class="number" type="number" value="${selectedValue}" />`;
     labelElem.classList.add("hasKeyboard");
@@ -1925,7 +1919,8 @@ const piemenuNumber = (block, wheelValues, selectedValue) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
 
     const selectorWidth = 150;
@@ -1938,16 +1933,12 @@ const piemenuNumber = (block, wheelValues, selectedValue) => {
     block.label.style.left = left + "px";
     block.label.style.top = top + "px";
 
-    docById("wheelDiv").style.left =
-        Math.min(
-            Math.max(left - (300 - selectorWidth) / 2, 0),
-            block.blocks.turtles._canvas.width - 300
-        ) + "px";
-    if (top - 300 < 0) {
-        docById("wheelDiv").style.top = top + 40 + "px";
-    } else {
-        docById("wheelDiv").style.top = top - 300 + "px";
-    }
+    const computedLeft = Math.min(
+        Math.max(left - (300 - selectorWidth) / 2, 0),
+        block.blocks.turtles._canvas.width - 300
+    );
+    const computedTop = top - 300 < 0 ? top + 40 : top - 300;
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     block.label.style.width =
         (Math.round(selectorWidth * block.blocks.blockScale) * block.protoblock.scale) / 2 + "px";
@@ -2186,7 +2177,7 @@ const piemenuColor = (block, wheelValues, selectedValue, mode) => {
         that.label.style.display = "none";
     };
 
-    const labelElem = docById("labelDiv");
+    const labelElem = getCached("labelDiv");
     labelElem.innerHTML =
         `<input id="numberLabel" style="position: absolute; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;" class="number" type="number" value="${selectedValue}" />`;
     labelElem.classList.add("hasKeyboard");
@@ -2205,7 +2196,8 @@ const piemenuColor = (block, wheelValues, selectedValue, mode) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
 
     const selectorWidth = 150;
@@ -2218,16 +2210,12 @@ const piemenuColor = (block, wheelValues, selectedValue, mode) => {
     block.label.style.left = left + "px";
     block.label.style.top = top + "px";
 
-    docById("wheelDiv").style.left =
-        Math.min(
-            Math.max(left - (300 - selectorWidth) / 2, 0),
-            block.blocks.turtles._canvas.width - 300
-        ) + "px";
-    if (top - 300 < 0) {
-        docById("wheelDiv").style.top = top + 40 + "px";
-    } else {
-        docById("wheelDiv").style.top = top - 300 + "px";
-    }
+    const computedLeft = Math.min(
+        Math.max(left - (300 - selectorWidth) / 2, 0),
+        block.blocks.turtles._canvas.width - 300
+    );
+    const computedTop = top - 300 < 0 ? top + 40 : top - 300;
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     block.label.style.width =
         (Math.round(selectorWidth * block.blocks.blockScale) * block.protoblock.scale) / 2 + "px";
@@ -2356,28 +2344,28 @@ const piemenuBasic = (block, menuLabels, menuValues, selectedValue, colors) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 300,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 350,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 300,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 350,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // Navigate to a the current selectedValue value.
     let i = menuValues.indexOf(selectedValue);
@@ -2458,28 +2446,28 @@ const piemenuBoolean = (block, booleanLabels, booleanValues, boolean) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(300);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 300,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 350,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 300,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 350,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // Navigate to a the current boolean value.
     let i = booleanValues.indexOf(boolean);
@@ -2584,28 +2572,28 @@ const piemenuChords = (block, selectedChord) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(400);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 300,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 350,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 300,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 350,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // Navigate to a the current chord value.
     let i = chordLabels.indexOf(selectedChord);
@@ -2765,28 +2753,28 @@ const piemenuVoices = (block, voiceLabels, voiceValues, categories, voice, rotat
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(400);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 400,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 450,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 400,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 450,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // navigate to a specific starting point
     let i = voiceValues.indexOf(voice);
@@ -2904,28 +2892,28 @@ const piemenuIntervals = (block, selectedInterval) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(400);
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 400,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 450,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 400,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 450,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     // Add function to each main menu for show/hide sub menus
     // FIXME: Add all tabs to each interval
@@ -3386,30 +3374,30 @@ const piemenuModes = (block, selectedMode) => {
     const canvasLeft = block.activity.canvas.offsetLeft + 28 * block.blocks.blockScale;
     const canvasTop = block.activity.canvas.offsetTop + 6 * block.blocks.blockScale;
 
-    docById("wheelDiv").style.position = "absolute";
+    const wheelDiv = getCached("wheelDiv");
+    rafSetStyle(wheelDiv, { position: "absolute" });
     setWheelSize(600);
 
     // Block widget is large. Be sure it fits on the screen.
-    docById("wheelDiv").style.left =
-        Math.min(
-            block.blocks.turtles._canvas.width - 600,
-            Math.max(
-                0,
-                Math.round(
-                    (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
-                ) - 200
-            )
-        ) + "px";
-    docById("wheelDiv").style.top =
-        Math.min(
-            block.blocks.turtles._canvas.height - 650,
-            Math.max(
-                0,
-                Math.round(
-                    (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
-                ) - 200
-            )
-        ) + "px";
+    const computedLeft = Math.min(
+        block.blocks.turtles._canvas.width - 600,
+        Math.max(
+            0,
+            Math.round(
+                (x + block.activity.blocksContainer.x) * block.activity.getStageScale() + canvasLeft
+            ) - 200
+        )
+    );
+    const computedTop = Math.min(
+        block.blocks.turtles._canvas.height - 650,
+        Math.max(
+            0,
+            Math.round(
+                (y + block.activity.blocksContainer.y) * block.activity.getStageScale() + canvasTop
+            ) - 200
+        )
+    );
+    rafSetStyle(wheelDiv, { left: computedLeft + "px", top: computedTop + "px" });
 
     for (let i = 0; i < 12; i++) {
         that._modeWheel.navItems[i].navigateFunction = __playNote;

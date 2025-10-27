@@ -1080,9 +1080,13 @@ function hideDOMLabel() {
         numberLabel.style.display = "none";
     }
 
-    const piemenu = docById("wheelDiv");
+    const piemenu = typeof getCached === "function" ? getCached("wheelDiv") : docById("wheelDiv");
     if (piemenu !== null) {
-        piemenu.style.display = "none";
+        if (typeof hideWheelDiv === "function") {
+            hideWheelDiv();
+        } else {
+            piemenu.style.display = "none";
+        }
     }
 }
 

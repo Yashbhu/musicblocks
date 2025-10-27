@@ -448,10 +448,14 @@ function SampleWidget() {
 
             this.running = false;
 
-            // Close the pie menu if it's open
-            const wheelDiv = docById("wheelDiv");
+            // Close the pie menu if it's open (use cached lookup when available)
+            const wheelDiv = typeof getCached === "function" ? getCached("wheelDiv") : docById("wheelDiv");
             if (wheelDiv && wheelDiv.style.display !== "none") {
-                wheelDiv.style.display = "none";
+                if (typeof hideWheelDiv === "function") {
+                    hideWheelDiv();
+                } else {
+                    wheelDiv.style.display = "none";
+                }
                 if (this._pitchWheel) this._pitchWheel.removeWheel();
                 if (this._exitWheel) this._exitWheel.removeWheel();
                 if (this._accidentalsWheel) this._accidentalsWheel.removeWheel();

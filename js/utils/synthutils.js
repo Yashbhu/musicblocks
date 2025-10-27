@@ -2437,8 +2437,8 @@ function Synth() {
                         targetNoteSelector.style.opacity = "0.7";
                     });
                     
-                    // Create the wheel div if it doesn't exist
-                    let wheelDiv = docById("wheelDiv");
+                    // Create the wheel div if it doesn't exist (use cached lookup when available)
+                    let wheelDiv = typeof getCached === "function" ? getCached("wheelDiv") : docById("wheelDiv");
                     if (!wheelDiv) {
                         wheelDiv = document.createElement("div");
                         wheelDiv.id = "wheelDiv";
@@ -2557,17 +2557,19 @@ function Synth() {
                                 window.activity.KeySignatureEnv = ["C", "major", false];
 
                                 // Make sure wheelDiv is properly positioned and visible
-                                const wheelDiv = docById("wheelDiv");
+                                const wheelDiv = typeof getCached === "function" ? getCached("wheelDiv") : docById("wheelDiv");
                                 if (wheelDiv) {
                                     const rect = targetNoteSelector.getBoundingClientRect();
-                                    wheelDiv.style.position = "absolute";
-                                    wheelDiv.style.left = (rect.left - 250) + "px";
-                                    wheelDiv.style.top = (rect.top - 250) + "px";
-                                    wheelDiv.style.width = "600px";
-                                    wheelDiv.style.height = "600px";
-                                    wheelDiv.style.zIndex = "1500";
-                                    wheelDiv.style.backgroundColor = "transparent";
-                                    wheelDiv.style.display = "block";
+                                    rafSetStyle(wheelDiv, {
+                                        position: "absolute",
+                                        left: (rect.left - 250) + "px",
+                                        top: (rect.top - 250) + "px",
+                                        width: "600px",
+                                        height: "600px",
+                                        zIndex: "1500",
+                                        backgroundColor: "transparent",
+                                        display: "block"
+                                    });
                                 }
 
                                 // Call piemenuPitches with solfege labels but note values
