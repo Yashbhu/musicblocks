@@ -63,4 +63,16 @@
         hideWheelDiv: hideWheelDiv
     };
 
+    // Also provide convenient direct globals for existing callsites
+    // that already reference these helpers as top-level functions.
+    try {
+        global.getCached = getCached;
+        global.debounce = debounce;
+        global.rafSetStyle = rafSetStyle;
+        global.showWheelDiv = showWheelDiv;
+        global.hideWheelDiv = hideWheelDiv;
+    } catch (e) {
+        // ignore in very restricted environments
+    }
+
 })(window);
