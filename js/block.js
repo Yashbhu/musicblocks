@@ -2784,7 +2784,11 @@ class Block {
             if ("nativeEvent" in event) {
                 if ("button" in event.nativeEvent && event.nativeEvent.button == 2) {
                     that.blocks.stageClick = true;
-                    docById("wheelDiv").style.display = "none";
+                    if (typeof hideWheelDiv === "function") {
+                        hideWheelDiv();
+                    } else {
+                        docById("wheelDiv").style.display = "none";
+                    }
                     that.blocks.activeBlock = thisBlock;
                     piemenuBlockContext(that);
                     return;
@@ -4286,17 +4290,25 @@ class Block {
 
         this._labelLock = true;
 
-        if (closeInput) {
+            if (closeInput) {
             this.label.style.display = "none";
             if (this.labelattr != null) {
                 this.labelattr.style.display = "none";
             }
-            docById("wheelDiv").style.display = "none";
+            if (typeof hideWheelDiv === "function") {
+                hideWheelDiv();
+            } else {
+                docById("wheelDiv").style.display = "none";
+            }
         }
 
         // The pie menu may be visible too, so hide it.
         if (notPieMenu === undefined) {
-            docById("wheelDiv").style.display = "none";
+            if (typeof hideWheelDiv === "function") {
+                hideWheelDiv();
+            } else {
+                docById("wheelDiv").style.display = "none";
+            }
         }
 
         const oldValue = this.value;
@@ -4484,7 +4496,11 @@ class Block {
         if (closeInput) {
             // and hide the DOM textview...
             this.label.style.display = "none";
-            docById("wheelDiv").style.display = "none";
+            if (typeof hideWheelDiv === "function") {
+                hideWheelDiv();
+            } else {
+                docById("wheelDiv").style.display = "none";
+            }
         }
 
         // Make sure text is on top.

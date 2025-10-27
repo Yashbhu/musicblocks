@@ -3101,7 +3101,10 @@ class Activity {
                 this.isInputON ||
                 docById("planet-iframe").style.display === "" ||
                 docById("paste").style.visibility === "visible" ||
-                docById("wheelDiv").style.display === "" ||
+                (
+                    (typeof getCached === "function" ? getCached("wheelDiv") : docById("wheelDiv")) &&
+                    (typeof getCached === "function" ? getCached("wheelDiv") : docById("wheelDiv")).style.display === ""
+                ) ||
                 this.turtles.running();
             const widgetTitle = document.getElementsByClassName("wftTitle");
             for (let i = 0; i < widgetTitle.length; i++) {

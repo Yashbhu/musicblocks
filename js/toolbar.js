@@ -784,7 +784,12 @@ class Toolbar {
         if (planet) {
             planetIcon.onclick = () => {
                 docById("toolbars").style.display = "none";
-                docById("wheelDiv").style.display = "none";
+                // Use helper to hide wheelDiv (batched/faded)
+                if (typeof hideWheelDiv === "function") {
+                    hideWheelDiv();
+                } else {
+                    docById("wheelDiv").style.display = "none";
+                }
                 docById("contextWheelDiv").style.display = "none";
                 onclick(this.activity);
             };

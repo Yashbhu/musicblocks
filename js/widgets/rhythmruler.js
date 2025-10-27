@@ -2827,26 +2827,28 @@ class RhythmRuler {
      * @returns {void}
      */
     _positionWheel() {
-        if (docById("wheelDiv").style.display == "none") {
+        const wheelDiv = (typeof getCached === "function") ? getCached("wheelDiv") : docById("wheelDiv");
+        if (!wheelDiv || wheelDiv.style.display == "none") {
             return;
         }
 
-        docById("wheelDiv").style.position = "absolute";
-        docById("wheelDiv").style.height = "300px";
-        docById("wheelDiv").style.width = "300px";
+        // Batch of writes performed on cached element
+        wheelDiv.style.position = "absolute";
+        wheelDiv.style.height = "300px";
+        wheelDiv.style.width = "300px";
 
         // Position the widget over the note block.
         const x = this._left + 100;
         const y = this._top;
         const selectorWidth = 150;
 
-        docById("wheelDiv").style.left =
+        wheelDiv.style.left =
             Math.min(Math.max(x - (300 - selectorWidth) / 2, 0), this.activity.canvas.width - 300) +
             "px";
         if (y - 300 < 0) {
-            docById("wheelDiv").style.top = y + 60 + "px";
+            wheelDiv.style.top = y + 60 + "px";
         } else {
-            docById("wheelDiv").style.top = y - 300 + "px";
+            wheelDiv.style.top = y - 300 + "px";
         }
     }
 }

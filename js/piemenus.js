@@ -60,30 +60,107 @@
    piemenuNoteValue, piemenuAccidentals, piemenuKey, piemenuChords
 */
 
-const setWheelSize = (i) => {
-    const wheelDiv = document.getElementById("wheelDiv");
-    const screenWidth = window.innerWidth;
+// Optimized wheel sizing and DOM helpers to reduce layout thrash and
+// repeated DOM queries. Keeps original setWheelSize signature.
+const WHEEL_DEFAULT_SIZE = 300;
 
-    wheelDiv.style.position = "absolute";
-    wheelDiv.style.zIndex = "20000"; // Set z-index higher than floating windows (10000)
-
-    if (screenWidth >= 1200) {
-        wheelDiv.style.width = i + "px";
-        wheelDiv.style.height = i + "px";
-    } else if (screenWidth >= 768) {
-        wheelDiv.style.width = (i - 50) + "px";
-        wheelDiv.style.height = (i - 50) + "px";
-    } else {
-        wheelDiv.style.width = (i - 100) + "px";
-        wheelDiv.style.height = (i - 100) + "px";
-    }
-
-    wheelDiv.style.height = wheelDiv.style.width;
+// Cache frequent DOM nodes to avoid repeated queries
+const _cached = {
+    wheelDiv: null,
+    labelDiv: null
 };
 
-// Call the function initially and whenever the window is resized
-setWheelSize();
-window.addEventListener("resize", setWheelSize);
+const getCached = (key) => {
+    if (!_cached[key]) {
+        if (key === "wheelDiv") _cached[key] = docById("wheelDiv");
+        else if (key === "labelDiv") _cached[key] = docById("labelDiv");
+        else _cached[key] = null;
+    }
+    return _cached[key];
+};
+
+// Debounce helper
+const debounce = (fn, wait = 150) => {
+    let t;
+    return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), wait);
+    };
+};
+
+// Batch style writes in requestAnimationFrame to avoid layout thrash
+const rafSetStyle = (el, props) => {
+    if (!el) return;
+    window.requestAnimationFrame(() => {
+        for (const k in props) {
+            try {
+                el.style[k] = props[k];
+            } catch (e) {
+                // be defensive in case of read-only styles
+            }
+        }
+    });
+};
+
+// Convenience show/hide helpers for wheelDiv
+const showWheelDiv = (size = WHEEL_DEFAULT_SIZE) => {
+    const wheelDiv = getCached("wheelDiv");
+    if (!wheelDiv) return;
+    rafSetStyle(wheelDiv, {
+        display: "",
+        width: size + "px",
+        height: size + "px",
+        opacity: "0",
+        position: "absolute",
+        zIndex: "20000"
+    });
+    window.requestAnimationFrame(() => {
+        wheelDiv.style.transition = "opacity 0.15s ease-in";
+        wheelDiv.style.opacity = "1";
+    });
+};
+
+const hideWheelDiv = () => {
+    const wheelDiv = getCached("wheelDiv");
+    if (!wheelDiv) return;
+    rafSetStyle(wheelDiv, { opacity: "0" });
+    setTimeout(() => {
+        rafSetStyle(wheelDiv, { display: "none" });
+    }, 160);
+};
+
+/**
+ * setWheelSize - compute and set wheelDiv size based on screen width
+ * kept signature to minimize callers. Use default if i undefined.
+ */
+const setWheelSize = (i = WHEEL_DEFAULT_SIZE) => {
+    const wheelDiv = getCached("wheelDiv");
+    if (!wheelDiv) return;
+
+    const screenWidth = window.innerWidth;
+    let size = i;
+
+    if (screenWidth >= 1200) {
+        // keep requested i
+    } else if (screenWidth >= 768) {
+        size = Math.max(100, i - 50);
+    } else {
+        size = Math.max(80, i - 100);
+    }
+
+    // set width/height together to avoid layout thrash
+    rafSetStyle(wheelDiv, {
+        width: size + "px",
+        height: size + "px",
+        position: "absolute",
+        zIndex: "20000"
+    });
+};
+
+// initial call (safe if wheelDiv not present yet)
+setWheelSize(WHEEL_DEFAULT_SIZE);
+// debounce resize to reduce work
+window.addEventListener("resize", debounce(() => setWheelSize(WHEEL_DEFAULT_SIZE), 150));
 
 const piemenuPitches = (
     block,
@@ -123,9 +200,8 @@ const piemenuPitches = (
         noteValues = ["C", "G", "D", "A", "E", "B", "F"];
     }
 
-    const wheelDiv = docById("wheelDiv");
-    wheelDiv.style.display = ""; // Show the div but keep it invisible initially
-    wheelDiv.style.opacity = "0";
+    // Make wheelDiv visible using optimized helper (batches style writes)
+    showWheelDiv(600);
 
     // The pitch selector
     block._pitchWheel = new wheelnav("wheelDiv", null, 600, 600);
@@ -364,11 +440,7 @@ const piemenuPitches = (
         // const prevOctave = 8 - pitchOctave;
     }
 
-    // Now that everything is set up, make the wheel visible with a smooth transition
-    wheelDiv.style.transition = "opacity 0.15s ease-in";
-    setTimeout(() => {
-        wheelDiv.style.opacity = "1";
-    }, 50);
+    // Visibility/fade handled by showWheelDiv()
 
     // Set up event handlers.
     const that = block;
@@ -736,7 +808,7 @@ const piemenuPitches = (
         // Refresh the block's cache
         that.updateCache();
         // Hide the pie menu and remove the wheels 
-        docById("wheelDiv").style.display = "none";
+    hideWheelDiv();
         that._pitchWheel.removeWheel();
         if (!custom) {
             that._accidentalsWheel.removeWheel();
@@ -760,7 +832,7 @@ const piemenuCustomNotes = (
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(800);
 
     // Some blocks have both pitch and octave, so we can modify
     // both at once.
@@ -1018,7 +1090,7 @@ const piemenuCustomNotes = (
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
     };
 
     const __selectionChanged = () => {
@@ -1101,7 +1173,7 @@ const piemenuNthModalPitch = (block, noteValues, note) => {
     }
     noteLabels.push(null);
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(600);
 
     block._pitchWheel = new wheelnav("wheelDiv", null, 600, 600);
     block._octavesWheel = new wheelnav("_octavesWheel", block._pitchWheel.raphael);
@@ -1335,7 +1407,7 @@ const piemenuNthModalPitch = (block, noteValues, note) => {
     // Hide the widget when the exit button is clicked.
     block._exitWheel.navItems[0].navigateFunction = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._pitchWheel.removeWheel();
         that._exitWheel.removeWheel();
         that._octavesWheel.removeWheel();
@@ -1349,7 +1421,7 @@ const piemenuAccidentals = (block, accidentalLabels, accidentalValues, accidenta
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(600);
 
     // the accidental selector
     block._accidentalWheel = new wheelnav("wheelDiv", null, 600, 600);
@@ -1416,7 +1488,7 @@ const piemenuAccidentals = (block, accidentalLabels, accidentalValues, accidenta
      */
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._accidentalWheel.removeWheel();
         that._exitWheel.removeWheel();
     };
@@ -1480,7 +1552,7 @@ const piemenuNoteValue = (block, noteValue) => {
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(600);
 
     // We want powers of two on the bottom, nearest the input box
     // as it is most common.
@@ -1594,7 +1666,7 @@ const piemenuNoteValue = (block, noteValue) => {
      */
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._noteValueWheel.removeWheel();
         that._exitWheel.removeWheel();
         that.label.style.display = "none";
@@ -1719,7 +1791,7 @@ const piemenuNumber = (block, wheelValues, selectedValue) => {
     if (block.blocks.stageClick) {
         return;
     }
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(600);
     // the number selector
     block._numberWheel = new wheelnav("wheelDiv", null, 600, 600);
     // exit button
@@ -1824,7 +1896,7 @@ const piemenuNumber = (block, wheelValues, selectedValue) => {
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._numberWheel.removeWheel();
         that._exitWheel.removeWheel();
         that.label.style.display = "none";
@@ -2023,7 +2095,7 @@ const piemenuColor = (block, wheelValues, selectedValue, mode) => {
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(600);
 
     // the number selector
     block._numberWheel = new wheelnav("wheelDiv", null, 600, 600);
@@ -2108,7 +2180,7 @@ const piemenuColor = (block, wheelValues, selectedValue, mode) => {
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._numberWheel.removeWheel();
         that._exitWheel.removeWheel();
         that.label.style.display = "none";
@@ -2199,8 +2271,6 @@ const piemenuBasic = (block, menuLabels, menuValues, selectedValue, colors) => {
         colors = platformColor.piemenuBasicundefined;
     }
 
-    docById("wheelDiv").style.display = "";
-
     // reference to diameter of the basic wheel
     let size = 800;
     if (block.name === "outputtools" || block.name === "grid") {
@@ -2212,6 +2282,8 @@ const piemenuBasic = (block, menuLabels, menuValues, selectedValue, colors) => {
     }
 
     // the selectedValueh selector
+    // Ensure the wheel container is shown at the correct size before creating the wheel
+    showWheelDiv(size);
     block._basicWheel = new wheelnav("wheelDiv", null, size, size);
     block._exitWheel = new wheelnav("_exitWheel", block._basicWheel.raphael);
 
@@ -2273,7 +2345,7 @@ const piemenuBasic = (block, menuLabels, menuValues, selectedValue, colors) => {
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._basicWheel.removeWheel();
     };
 
@@ -2335,7 +2407,7 @@ const piemenuBoolean = (block, booleanLabels, booleanValues, boolean) => {
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(600);
 
     // the boolean selector
     block._booleanWheel = new wheelnav("wheelDiv", null, 600, 600);
@@ -2375,7 +2447,7 @@ const piemenuBoolean = (block, booleanLabels, booleanValues, boolean) => {
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._booleanWheel.removeWheel();
     };
 
@@ -2437,7 +2509,7 @@ const piemenuChords = (block, selectedChord) => {
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(1000);
 
     // the chord selector
     block._chordWheel = new wheelnav("wheelDiv", null, 1000, 1000);
@@ -2501,7 +2573,7 @@ const piemenuChords = (block, selectedChord) => {
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         that._chordWheel.removeWheel();
     };
 
@@ -2571,7 +2643,11 @@ const piemenuVoices = (block, voiceLabels, voiceValues, categories, voice, rotat
         colors.push(COLORS[categories[i] % COLORS.length]);
     }
 
-    docById("wheelDiv").style.display = "";
+    if (localStorage.kanaPreference === "kana") {
+        showWheelDiv(1200);
+    } else {
+        showWheelDiv(800);
+    }
 
     // the voice selector
     if (localStorage.kanaPreference === "kana") {
@@ -2728,7 +2804,7 @@ const piemenuVoices = (block, voiceLabels, voiceValues, categories, voice, rotat
     // Hide the widget when the exit button is clicked.
     block._exitWheel.navItems[0].navigateFunction = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
     };
 };
 
@@ -2739,7 +2815,12 @@ const piemenuIntervals = (block, selectedInterval) => {
         return;
     }
 
-    docById("wheelDiv").style.display = "";
+    const _language = localStorage.languagePreference;
+    if (_language === "ja") {
+        showWheelDiv(1500);
+    } else {
+        showWheelDiv(800);
+    }
 
     // Use advanced constructor for more wheelnav on same div
     const language = localStorage.languagePreference;
@@ -2894,7 +2975,7 @@ const piemenuIntervals = (block, selectedInterval) => {
 
     const __exitMenu = () => {
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
     };
 
     const __selectionChanged = () => {
@@ -2978,7 +3059,7 @@ const piemenuModes = (block, selectedMode) => {
         }
     }
 
-    docById("wheelDiv").style.display = "";
+    showWheelDiv(1200);
 
     //Use advanced constructor for more wheelnav on same div
     block._modeWheel = new wheelnav("wheelDiv", null, 1200, 1200);
@@ -3215,7 +3296,7 @@ const piemenuModes = (block, selectedMode) => {
             clearTimeout(timeout);
         }
         that._piemenuExitTime = new Date().getTime();
-        docById("wheelDiv").style.display = "none";
+        hideWheelDiv();
         if (that._modeNameWheel !== null) {
             that._modeNameWheel.removeWheel();
         }
